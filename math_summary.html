@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>მათემატიკის შემაჯამებელი თამაში — I კლასი</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans Georgian', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 35%, #fce7f3 70%, #fef9c3 100%);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* 3D / Bubble button aesthetic */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.2s;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.08);
+    }
+    .btn-3d:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-topic {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08), 0 14px 24px rgba(15, 23, 42, 0.06);
+    }
+    .card-topic:hover {
+      transform: translateY(-3px);
+    }
+    .card-topic:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .card-completed {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #22c55e !important;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      100% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+    }
+    .correct-choice {
+      background: #22c55e !important;
+      border-color: #15803d !important;
+      color: #ffffff !important;
+      animation: pulseRing 0.6s ease-out;
+    }
+
+    .wrong-choice {
+      background: #ef4444 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+      animation: shake 0.4s ease;
+    }
+
+    /* Crossed out item for subtraction */
+    .crossed-out {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.4;
+      filter: grayscale(40%);
+    }
+    .crossed-out::after {
+      content: '❌';
+      position: absolute;
+      font-size: 0.72em;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.95;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 relative z-10 flex-1">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 rounded-3xl shadow-md border-2 border-white">
+      <button id="home-btn" onclick="goHome()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold px-3 py-2 rounded-2xl border-2 border-sky-300 flex items-center gap-1.5 text-sm sm:text-base hidden">
+        <span>🏠</span>
+        <span class="hidden sm:inline">მენიუ</span>
+      </button>
+
+      <div id="header-title-wrap" class="flex items-center gap-2 mx-auto">
+        <span class="text-2xl sm:text-3xl animate-float">🎯</span>
+        <div class="text-center leading-tight">
+          <h1 class="text-base sm:text-2xl font-black text-indigo-700 tracking-tight">მათემატიკის შემაჯამებელი</h1>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">თავები 1–5 • I კლასი</p>
+        </div>
+      </div>
+
+      <button id="sound-btn" onclick="toggleSound()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold px-3 py-2 rounded-2xl border-2 border-amber-300 text-xl" title="ხმა">
+        🔊
+      </button>
+    </header>
+
+    <!-- MENU SCREEN -->
+    <main id="menu-screen" class="flex flex-col gap-4 animate-pop">
+      <!-- 5 Chapters Grid -->
+      <div id="topics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Super Mix Mode -->
+      <button onclick="startSuperMix()" class="btn-3d w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-xl sm:text-2xl py-4 sm:py-5 rounded-3xl border-b-4 border-indigo-800 flex items-center justify-center gap-3 mt-1">
+        <span class="text-3xl">🌟</span>
+        <span>სუპერ-მიქსი (ყველა ერთად)</span>
+        <span class="text-2xl">🚀</span>
+      </button>
+
+      <!-- Overall progress badge -->
+      <div class="flex items-center justify-center gap-2 bg-white/80 rounded-2xl py-2 px-4 shadow-sm border border-white text-sm font-bold text-slate-600">
+        <span>შესრულებულია:</span>
+        <span id="overall-progress" class="text-emerald-600 font-black text-base">0 / 5</span>
+        <span>⭐</span>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="hidden flex-col gap-4">
+      <!-- Quick Chapter Tabs (Desktop/Tablet friendly) -->
+      <div id="chapter-tabs" class="flex items-center justify-center gap-1.5 overflow-x-auto pb-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Progress Bar & Score Counter -->
+      <div class="bg-white/90 rounded-3xl p-3 shadow-sm border-2 border-white flex items-center gap-3">
+        <div id="current-topic-emoji" class="text-2xl sm:text-3xl bg-indigo-50 w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">🎯</div>
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex justify-between text-xs sm:text-sm font-extrabold text-slate-600">
+            <span id="current-topic-label">თავი 1</span>
+            <span class="flex items-center gap-2">
+              <span id="score-counter" class="text-emerald-600">⭐ 0</span>
+              <span class="text-slate-300">|</span>
+              <span id="question-counter">1 / 5</span>
+            </span>
+          </div>
+          <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Card -->
+      <div id="task-card" class="bg-white/95 rounded-[2rem] p-4 sm:p-6 shadow-lg border-4 border-white flex flex-col items-center gap-4 sm:gap-5 min-h-[350px] justify-between animate-pop">
+        
+        <!-- Short Prompt -->
+        <h2 id="task-prompt" class="text-xl sm:text-2xl font-black text-center text-slate-800 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 w-full">
+          გამოიცანი!
+        </h2>
+
+        <!-- Interactive Visual Stage -->
+        <div id="task-stage" class="w-full flex flex-col items-center justify-center min-h-[160px] sm:min-h-[190px] gap-3">
+          <!-- Dynamic scene rendered by JS -->
+        </div>
+
+        <!-- Answer Buttons / Grid Controls Area -->
+        <div id="task-options" class="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <!-- Dynamic options rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Feedback Pill (non-blocking) -->
+      <div id="feedback-pill" class="h-12 flex items-center justify-center">
+        <span id="feedback-text" class="hidden px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white shadow-md"></span>
+      </div>
+    </section>
+
+    <!-- RESULT / CELEBRATION MODAL -->
+    <section id="result-screen" class="hidden flex-col items-center justify-center bg-white/95 rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-white gap-5 text-center animate-pop">
+      <div class="text-6xl sm:text-7xl animate-float">🏆</div>
+      <div id="result-stars" class="flex items-center justify-center gap-2 text-4xl sm:text-5xl">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+      <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-emerald-600">ყოჩაღ!</h2>
+      <p id="result-score" class="text-lg sm:text-xl font-extrabold text-slate-600 bg-slate-100 px-6 py-2 rounded-2xl"></p>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm mt-2">
+        <button id="replay-btn" onclick="replayCurrent()" class="btn-3d flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-b-4 border-amber-600 flex items-center justify-center gap-2">
+          <span>თავიდან 🔄</span>
+        </button>
+        <button onclick="goHome()" class="btn-3d flex-1 bg-sky-500 hover:bg-sky-600 text-white font-black text-lg py-3.5 rounded-2xl border-b-4 border-sky-700 flex items-center justify-center gap-2">
+          <span>მენიუ 🏠</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="w-full text-center py-3 mt-4 text-xs sm:text-sm font-bold text-slate-500 relative z-10">
+    განათლების ინოვაციური სტუდია • I კლასი
+  </footer>
+
+  <script>
+    /* ============================================================
+       WEB AUDIO API — SOUND EFFECTS (No external audio files)
+       ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playClick();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playClick() { playTone(540, 0.07, 'sine', 0.1); }
+    function playStep()  { playTone(440, 0.06, 'triangle', 0.11); }
+    function playCorrect() {
+      playTone(523.25, 0.14, 'triangle', 0.18, 0);
+      playTone(659.25, 0.14, 'triangle', 0.18, 0.09);
+      playTone(783.99, 0.28, 'triangle', 0.2, 0.18);
+    }
+    function playWrong() {
+      playTone(250, 0.15, 'sawtooth', 0.08, 0);
+      playTone(195, 0.22, 'sawtooth', 0.08, 0.11);
+    }
+    function playWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.28, 'triangle', 0.18, i * 0.11));
+    }
+
+    /* ============================================================
+       CONFETTI ENGINE
+       ============================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiFrame = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      confettiPieces = [];
+      const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308'];
+      for (let i = 0; i < 100; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 150,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+      if (confettiFrame) cancelAnimationFrame(confettiFrame);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = false;
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y < confettiCanvas.height + 30) active = true;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      if (active) {
+        confettiFrame = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ============================================================
+       VISUAL BUILDERS (Fresh & Clean SVGs + Emoji Scenes)
+       ============================================================ */
+    function buildCountGrid(emoji, count, bg = 'bg-sky-50', border = 'border-sky-200') {
+      if (count === 0) {
+        return `<div class="flex flex-col items-center justify-center ${bg} border-4 border-dashed ${border} rounded-3xl p-6 w-full max-w-xs h-36">
+                  <span class="text-5xl opacity-60">🫙</span>
+                  <span class="text-sm font-black text-slate-500 mt-1">ცარიელია</span>
+                </div>`;
+      }
+      return `<div class="flex flex-wrap items-center justify-center gap-3 ${bg} border-4 ${border} rounded-3xl p-5 w-full max-w-md">
+                ${Array.from({ length: count }, () => `<span class="text-4xl sm:text-5xl leading-none drop-shadow-sm">${emoji}</span>`).join('')}
+              </div>`;
+    }
+
+    function buildSequenceRow(arr, colorClass = 'bg-indigo-100 border-indigo-300 text-indigo-800') {
+      const boxes = arr.map(val => {
+        if (val === '?') {
+          return `<div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 text-amber-600 font-black text-2xl sm:text-3xl flex items-center justify-center animate-pulse">?</div>`;
+        }
+        return `<div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${colorClass} border-4 font-black text-2xl sm:text-3xl flex items-center justify-center shadow-sm">${val}</div>`;
+      }).join('');
+      return `<div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2">${boxes}</div>`;
+    }
+
+    function buildFiveFrame(emoji, filled) {
+      let cells = '';
+      for (let i = 0; i < 5; i++) {
+        cells += i < filled
+          ? `<div class="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-100 border-4 border-emerald-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl">${emoji}</div>`
+          : `<div class="w-12 h-12 sm:w-16 sm:h-16 bg-amber-50 border-4 border-dashed border-amber-400 rounded-2xl flex items-center justify-center text-2xl font-black text-amber-400">?</div>`;
+      }
+      return `<div class="flex flex-col items-center gap-3">
+                <div class="grid grid-cols-5 gap-2 bg-white p-3 rounded-3xl border-4 border-slate-200 shadow-inner">${cells}</div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-700 bg-amber-50 px-5 py-1.5 rounded-2xl border-2 border-amber-200">${filled} + ? = 5</div>
+              </div>`;
+    }
+
+    function buildTenFrame(emoji, filled, showEq = false) {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        cells += i < filled
+          ? `<div class="w-11 h-11 sm:w-14 sm:h-14 bg-indigo-100 border-3 sm:border-4 border-indigo-400 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl">${emoji}</div>`
+          : `<div class="w-11 h-11 sm:w-14 sm:h-14 bg-amber-50 border-2 sm:border-4 border-dashed border-amber-300 rounded-2xl flex items-center justify-center text-xl font-black text-amber-400">${showEq ? '?' : ''}</div>`;
+      }
+      return `<div class="flex flex-col items-center gap-3">
+                <div class="grid grid-cols-5 gap-1.5 sm:gap-2 bg-white p-2.5 sm:p-3 rounded-3xl border-4 border-slate-200 shadow-inner">${cells}</div>
+                ${showEq ? `<div class="text-2xl sm:text-3xl font-black text-indigo-700 bg-indigo-50 px-5 py-1.5 rounded-2xl border-2 border-indigo-200">${filled} + ? = 10</div>` : ''}
+              </div>`;
+    }
+
+    function buildAddScene(emoji, a, b) {
+      return `<div class="flex flex-col items-center gap-3 w-full">
+                <div class="flex items-center justify-center gap-2 text-3xl sm:text-4xl">
+                  <div class="flex flex-wrap justify-center gap-1 bg-sky-50 border-4 border-sky-200 rounded-2xl p-2.5 max-w-[140px]">${emoji.repeat(a)}</div>
+                  <span class="font-black text-emerald-600">+</span>
+                  <div class="flex flex-wrap justify-center gap-1 bg-rose-50 border-4 border-rose-200 rounded-2xl p-2.5 max-w-[140px]">${emoji.repeat(b)}</div>
+                </div>
+                <div class="text-2xl sm:text-3xl font-black text-indigo-700 bg-indigo-50 px-5 py-1.5 rounded-2xl border-2 border-indigo-200">${a} + ${b} = ?</div>
+              </div>`;
+    }
+
+    function buildSubScene(emoji, total, sub) {
+      let items = '';
+      for (let i = 0; i < total; i++) {
+        items += i >= total - sub
+          ? `<span class="crossed-out text-4xl sm:text-5xl leading-none">${emoji}</span>`
+          : `<span class="text-4xl sm:text-5xl leading-none">${emoji}</span>`;
+      }
+      return `<div class="flex flex-col items-center gap-3 w-full">
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-rose-50 border-4 border-rose-200 rounded-3xl p-4 w-full max-w-md">${items}</div>
+                <div class="text-2xl sm:text-3xl font-black text-rose-700 bg-rose-50 px-5 py-1.5 rounded-2xl border-2 border-rose-200">${total} − ${sub} = ?</div>
+              </div>`;
+    }
+
+    function buildCompareScene(emojiA, a, emojiB, b) {
+      const box = (em, n, bg, br, txt) => `
+        <div class="flex flex-col items-center gap-2 ${bg} border-4 ${br} rounded-3xl p-3 sm:p-4 min-w-[100px] sm:min-w-[120px]">
+          <div class="flex flex-wrap justify-center gap-1 text-3xl sm:text-4xl min-h-[44px] items-center">${n === 0 ? '🫙' : em.repeat(n)}</div>
+          <span class="text-3xl sm:text-4xl font-black ${txt}">${n}</span>
+        </div>`;
+      return `<div class="flex items-center justify-center gap-2 sm:gap-4 w-full">
+                ${box(emojiA, a, 'bg-sky-50', 'border-sky-200', 'text-sky-700')}
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-400 text-amber-600 font-black text-3xl flex items-center justify-center shrink-0">?</div>
+                ${box(emojiB, b, 'bg-pink-50', 'border-pink-200', 'text-pink-700')}
+              </div>`;
+    }
+
+    /* ============================================================
+       CLEAN INLINE SVGS FOR CHAPTER 5 (GEOMETRY)
+       ============================================================ */
+    const SVG = {
+      segment: `<svg viewBox="0 0 240 110" class="w-60 h-28 bg-sky-50 rounded-3xl border-4 border-sky-200 p-2">
+                  <line x1="35" y1="55" x2="205" y2="55" stroke="#0284c7" stroke-width="10" stroke-linecap="round"/>
+                  <circle cx="35" cy="55" r="9" fill="#f43f5e"/>
+                  <circle cx="205" cy="55" r="9" fill="#f43f5e"/>
+                </svg>`,
+      broken: `<svg viewBox="0 0 240 110" class="w-60 h-28 bg-amber-50 rounded-3xl border-4 border-amber-200 p-2">
+                 <polyline points="25,85 80,25 145,85 215,25" fill="none" stroke="#d97706" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                 <circle cx="25" cy="85" r="7" fill="#1e293b"/>
+                 <circle cx="80" cy="25" r="7" fill="#1e293b"/>
+                 <circle cx="145" cy="85" r="7" fill="#1e293b"/>
+                 <circle cx="215" cy="25" r="7" fill="#1e293b"/>
+               </svg>`,
+      circle: `<svg viewBox="0 0 140 140" class="w-36 h-36 drop-shadow-md">
+                 <circle cx="70" cy="70" r="54" fill="#ec4899" stroke="#be185d" stroke-width="6"/>
+               </svg>`,
+      triangle: `<svg viewBox="0 0 140 140" class="w-36 h-36 drop-shadow-md">
+                   <polygon points="70,18 124,116 16,116" fill="#eab308" stroke="#a16207" stroke-width="6" stroke-linejoin="round"/>
+                 </svg>`,
+      square: `<svg viewBox="0 0 140 140" class="w-36 h-36 drop-shadow-md">
+                 <rect x="24" y="24" width="92" height="92" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="6"/>
+               </svg>`,
+      rectangle: `<svg viewBox="0 0 190 120" class="w-48 h-32 drop-shadow-md">
+                    <rect x="16" y="22" width="158" height="76" rx="8" fill="#10b981" stroke="#047857" stroke-width="6"/>
+                  </svg>`,
+      pentagon: `<svg viewBox="0 0 140 140" class="w-36 h-36 drop-shadow-md">
+                   <polygon points="70,14 126,54 104,118 36,118 14,54" fill="#a855f7" stroke="#6b21a8" stroke-width="6" stroke-linejoin="round"/>
+                 </svg>`,
+      sphere: `<svg viewBox="0 0 140 140" class="w-36 h-36 drop-shadow-md">
+                 <defs><radialGradient id="sg" cx="35%" cy="32%" r="68%"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="55%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#155e75"/></radialGradient></defs>
+                 <circle cx="70" cy="70" r="52" fill="url(#sg)"/>
+                 <ellipse cx="52" cy="48" rx="14" ry="8" fill="#fff" opacity="0.45" transform="rotate(-25 52 48)"/>
+               </svg>`,
+      cube: `<svg viewBox="0 0 150 150" class="w-36 h-36 drop-shadow-md">
+               <polygon points="75,18 128,46 75,74 22,46" fill="#fde047" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+               <polygon points="22,46 75,74 75,132 22,104" fill="#facc15" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+               <polygon points="128,46 75,74 75,132 128,104" fill="#eab308" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+             </svg>`,
+      cylinder: `<svg viewBox="0 0 150 150" class="w-36 h-36 drop-shadow-md">
+                   <path d="M 35 42 L 35 112 A 40 16 0 0 0 115 112 L 115 42 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+                   <ellipse cx="75" cy="42" rx="40" ry="16" fill="#fda4af" stroke="#9f1239" stroke-width="3"/>
+                 </svg>`,
+      cone: `<svg viewBox="0 0 150 150" class="w-36 h-36 drop-shadow-md">
+               <path d="M 75 18 L 122 115 A 47 16 0 0 1 28 115 Z" fill="#10b981" stroke="#065f46" stroke-width="3" stroke-linejoin="round"/>
+               <ellipse cx="75" cy="115" rx="47" ry="16" fill="#6ee7b7" stroke="#065f46" stroke-width="3" opacity="0.5"/>
+             </svg>`,
+      pyramid: `<svg viewBox="0 0 150 150" class="w-36 h-36 drop-shadow-md">
+                  <polygon points="75,16 24,116 75,134" fill="#c084fc" stroke="#581c87" stroke-width="3" stroke-linejoin="round"/>
+                  <polygon points="75,16 126,116 75,134" fill="#9333ea" stroke="#581c87" stroke-width="3" stroke-linejoin="round"/>
+                </svg>`,
+      compIceCream: `<svg viewBox="0 0 150 175" class="w-36 h-44 drop-shadow-md bg-pink-50 rounded-3xl p-2 border-4 border-pink-200">
+                       <path d="M 45 78 L 75 155 L 105 78 Z" fill="#f59e0b" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+                       <circle cx="75" cy="58" r="32" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+                     </svg>`
+    };
+
+    /* ============================================================
+       BRAND-NEW QUESTIONS FOR ALL 5 CHAPTERS
+       ============================================================ */
+    const CHAPTERS = [
+      {
+        id: 'ch1',
+        num: 1,
+        title: 'თავი 1',
+        subTitle: 'სივრცე და ზომა',
+        emoji: '↔️',
+        bg: 'from-sky-100 to-blue-200',
+        border: 'border-sky-300',
+        tasks: [
+          {
+            prompt: '⬅️ რა არის მარცხნივ?',
+            scene: `<div class="flex items-center justify-center gap-6 bg-sky-50 px-8 py-6 rounded-3xl border-4 border-sky-200 text-6xl">
+                      <span>🐸</span><span>🌼</span><span>🐼</span>
+                    </div>`,
+            options: [{ label: '🐸 ბაყაყი', isCorrect: true }, { label: '🌼 ყვავილი', isCorrect: false }, { label: '🐼 პანდა', isCorrect: false }]
+          },
+          {
+            prompt: '🦋 ❓ 🐝 რომელია შორის?',
+            scene: `<div class="flex items-center justify-center gap-6 bg-amber-50 px-8 py-6 rounded-3xl border-4 border-amber-200 text-6xl">
+                      <span>🦋</span><span>🧁</span><span>🐝</span>
+                    </div>`,
+            options: [{ label: '🦋 პეპელა', isCorrect: false }, { label: '🧁 კექსი', isCorrect: true }, { label: '🐝 ფუტკარი', isCorrect: false }]
+          },
+          {
+            prompt: '⬆️ რა არის ზევით?',
+            scene: `<div class="w-full max-w-xs rounded-3xl overflow-hidden border-4 border-sky-200">
+                      <div class="bg-sky-200 py-4 flex justify-center gap-5 text-6xl"><span>🪁</span><span>☁️</span></div>
+                      <div class="bg-emerald-300 py-4 flex justify-center gap-5 text-6xl"><span>🐸</span><span>🌼</span></div>
+                    </div>`,
+            options: [{ label: '🪁 ფრანი', isCorrect: true }, { label: '🐸 ბაყაყი', isCorrect: false }]
+          },
+          {
+            prompt: 'რა არის ქილაში (შიგნით)?',
+            scene: `<div class="flex items-end justify-center gap-8 py-2">
+                      <div class="relative w-28 h-28 bg-amber-50 border-4 border-amber-400 rounded-b-3xl rounded-t-xl flex items-center justify-center">
+                        <span class="text-6xl">🍪</span>
+                      </div>
+                      <span class="text-6xl mb-2">🍓</span>
+                    </div>`,
+            options: [{ label: '🍪 ორცხობილა', isCorrect: true }, { label: '🍓 მარწყვი', isCorrect: false }]
+          },
+          {
+            prompt: 'იპოვე ყველაზე დიდი!',
+            scene: `<div class="flex items-end justify-center gap-6 py-2">
+                      <span class="text-4xl">🎈</span>
+                      <span class="text-6xl">🎈</span>
+                      <span class="text-8xl">🎈</span>
+                    </div>`,
+            options: [{ label: 'პატარა', isCorrect: false }, { label: 'საშუალო', isCorrect: false }, { label: 'დიდი', isCorrect: true }]
+          },
+          {
+            prompt: 'შეადარე რაოდენობა:',
+            scene: `<div class="flex flex-col items-center gap-2 bg-orange-50 px-6 py-4 rounded-3xl border-4 border-orange-200 text-5xl">
+                      <div class="flex gap-4"><span>🐼</span><span>🐼</span><span>🐼</span></div>
+                      <div class="flex gap-4"><span>🍓</span><span>🍓</span></div>
+                    </div>`,
+            options: [{ label: '🐼 მეტია', isCorrect: true }, { label: '🍓 მეტია', isCorrect: false }, { label: '= ტოლია', isCorrect: false }]
+          }
+        ]
+      },
+      {
+        id: 'ch2',
+        num: 2,
+        title: 'თავი 2',
+        subTitle: 'თვლა 1–10',
+        emoji: '🔢',
+        bg: 'from-emerald-100 to-green-200',
+        border: 'border-emerald-300',
+        tasks: [
+          {
+            prompt: 'რამდენი კექსია?',
+            scene: buildCountGrid('🧁', 6, 'bg-pink-50', 'border-pink-200'),
+            options: [{ label: '5', isCorrect: false }, { label: '6', isCorrect: true }, { label: '7', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენი ბაყაყია?',
+            scene: buildCountGrid('🐸', 8, 'bg-emerald-50', 'border-emerald-200'),
+            options: [{ label: '7', isCorrect: false }, { label: '8', isCorrect: true }, { label: '9', isCorrect: false }]
+          },
+          {
+            prompt: 'რა რიცხვი მოდის 8-ის შემდეგ?',
+            scene: buildSequenceRow([6, 7, 8, '?'], 'bg-emerald-100 border-emerald-300 text-emerald-800'),
+            options: [{ label: '7', isCorrect: false }, { label: '9', isCorrect: true }, { label: '10', isCorrect: false }]
+          },
+          {
+            prompt: 'უკუთვლა! რომელი აკლია?',
+            scene: buildSequenceRow([9, 8, '?', 6], 'bg-rose-100 border-rose-300 text-rose-800'),
+            options: [{ label: '7', isCorrect: true }, { label: '5', isCorrect: false }, { label: '10', isCorrect: false }]
+          },
+          {
+            prompt: 'მერამდენეა თევზი? (მარცხნიდან)',
+            scene: `<div class="flex items-center justify-center gap-3 bg-cyan-50 px-5 py-4 rounded-3xl border-4 border-cyan-200 text-5xl">
+                      <div class="flex flex-col items-center"><span>🐼</span><span class="text-sm font-black text-slate-500">1</span></div>
+                      <div class="flex flex-col items-center"><span>🐸</span><span class="text-sm font-black text-slate-500">2</span></div>
+                      <div class="flex flex-col items-center bg-amber-200 rounded-2xl p-1"><span>🐠</span><span class="text-sm font-black text-amber-800">?</span></div>
+                      <div class="flex flex-col items-center"><span>🐢</span><span class="text-sm font-black text-slate-500">4</span></div>
+                    </div>`,
+            options: [{ label: 'მე-2', isCorrect: false }, { label: 'მე-3', isCorrect: true }, { label: 'მე-4', isCorrect: false }]
+          },
+          {
+            prompt: 'არის აქ ბუშტი? 🎈',
+            scene: `<div class="flex items-center justify-center gap-4 bg-slate-50 px-8 py-5 rounded-3xl border-4 border-slate-200 text-6xl">
+                      <span>🌼</span><span>🦋</span><span>🐝</span>
+                    </div>`,
+            options: [{ label: 'ყველა ბუშტია', isCorrect: false }, { label: 'ზოგიერთი', isCorrect: false }, { label: 'არცერთი არაა', isCorrect: true }]
+          }
+        ]
+      },
+      {
+        id: 'ch3',
+        num: 3,
+        title: 'თავი 3',
+        subTitle: '5-ის ფარგლებში',
+        emoji: '➕',
+        bg: 'from-amber-100 to-yellow-200',
+        border: 'border-amber-300',
+        tasks: [
+          {
+            prompt: 'შეკრიბე! რამდენია სულ?',
+            scene: buildAddScene('🍪', 1, 3),
+            options: [{ label: '3', isCorrect: false }, { label: '4', isCorrect: true }, { label: '5', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენი აკლია 5-ამდე?',
+            scene: buildFiveFrame('🍓', 1),
+            options: [{ label: '3', isCorrect: false }, { label: '4', isCorrect: true }, { label: '2', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენი დარჩა?',
+            scene: buildSubScene('🧁', 4, 2),
+            options: [{ label: '1', isCorrect: false }, { label: '2', isCorrect: true }, { label: '3', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენია: 5 − 0 = ?',
+            scene: `<div class="text-4xl sm:text-5xl font-black text-indigo-700 bg-indigo-50 px-8 py-6 rounded-3xl border-4 border-indigo-200">5 − 0 = ?</div>`,
+            options: [{ label: '0', isCorrect: false }, { label: '4', isCorrect: false }, { label: '5', isCorrect: true }]
+          },
+          {
+            prompt: 'აირჩიე სწორი ნიშანი:',
+            scene: buildCompareScene('🐠', 3, '🐸', 5),
+            options: [{ label: '>', isCorrect: false }, { label: '<', isCorrect: true }, { label: '=', isCorrect: false }]
+          },
+          {
+            type: 'grid',
+            prompt: 'მიიყვანე 🐼 ბამბუკთან! 🎋',
+            size: 4,
+            start: { r: 2, c: 0 },
+            target: { r: 0, c: 2 },
+            playerEmoji: '🐼',
+            targetEmoji: '🎋',
+            hint: '⬆️ ➡️'
+          }
+        ]
+      },
+      {
+        id: 'ch4',
+        num: 4,
+        title: 'თავი 4',
+        subTitle: '10-ის ფარგლებში',
+        emoji: '🔟',
+        bg: 'from-rose-100 to-pink-200',
+        border: 'border-rose-300',
+        tasks: [
+          {
+            prompt: 'რამდენი კამათელია ჩარჩოში?',
+            scene: buildTenFrame('🎲', 7, false),
+            options: [{ label: '6', isCorrect: false }, { label: '7', isCorrect: true }, { label: '8', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენი აკლია 10-ამდე?',
+            scene: buildTenFrame('🪁', 4, true),
+            options: [{ label: '5', isCorrect: false }, { label: '6', isCorrect: true }, { label: '7', isCorrect: false }]
+          },
+          {
+            prompt: 'გადანაცვლება! ჩასვი რიცხვი:',
+            scene: `<div class="text-3xl sm:text-4xl font-black text-violet-700 bg-violet-50 px-6 py-5 rounded-3xl border-4 border-violet-200">
+                      6 + 3 = <span class="text-amber-600 bg-amber-100 px-3 rounded-xl border-2 border-dashed border-amber-400">?</span> + 6
+                    </div>`,
+            options: [{ label: '3', isCorrect: true }, { label: '6', isCorrect: false }, { label: '9', isCorrect: false }]
+          },
+          {
+            prompt: 'რამდენი დარჩა?',
+            scene: buildSubScene('🐝', 10, 3),
+            options: [{ label: '6', isCorrect: false }, { label: '7', isCorrect: true }, { label: '8', isCorrect: false }]
+          },
+          {
+            prompt: 'თუ 5 + 4 = 9, მაშინ 9 − 4 = ?',
+            scene: `<div class="flex flex-col items-center gap-2">
+                      <div class="text-2xl font-black text-emerald-700 bg-emerald-50 px-5 py-2 rounded-2xl border-2 border-emerald-200">5 + 4 = 9</div>
+                      <div class="text-3xl font-black text-sky-700 bg-sky-50 px-6 py-3 rounded-2xl border-4 border-sky-200">9 − 4 = ?</div>
+                    </div>`,
+            options: [{ label: '4', isCorrect: false }, { label: '5', isCorrect: true }, { label: '9', isCorrect: false }]
+          }
+        ]
+      },
+      {
+        id: 'ch5',
+        num: 5,
+        title: 'თავი 5',
+        subTitle: 'გეომეტრია',
+        emoji: '📐',
+        bg: 'from-violet-100 to-purple-200',
+        border: 'border-violet-300',
+        tasks: [
+          {
+            prompt: 'რა ხაზია ნახატზე?',
+            scene: SVG.segment,
+            options: [{ label: 'მონაკვეთი', isCorrect: true }, { label: 'ტეხილი', isCorrect: false }]
+          },
+          {
+            prompt: 'რა ხაზია ნახატზე?',
+            scene: SVG.broken,
+            options: [{ label: 'მონაკვეთი', isCorrect: false }, { label: 'ტეხილი', isCorrect: true }]
+          },
+          {
+            prompt: 'რომელი ბრტყელი ფიგურაა?',
+            scene: SVG.rectangle,
+            options: [{ label: 'კვადრატი', isCorrect: false }, { label: 'მართკუთხედი', isCorrect: true }, { label: 'წრე', isCorrect: false }]
+          },
+          {
+            prompt: 'რომელი სივრცული ფიგურაა?',
+            scene: SVG.sphere,
+            options: [{ label: 'ბირთვი', isCorrect: true }, { label: 'კუბი', isCorrect: false }, { label: 'კონუსი', isCorrect: false }]
+          },
+          {
+            prompt: 'რომელი სივრცული ფიგურაა?',
+            scene: SVG.pyramid,
+            options: [{ label: 'ცილინდრი', isCorrect: false }, { label: 'კუბი', isCorrect: false }, { label: 'პირამიდა', isCorrect: true }]
+          },
+          {
+            prompt: 'რითი აიწყო ნაყინი?',
+            scene: SVG.compIceCream,
+            options: [{ label: 'კონუსი + ბირთვი', isCorrect: true }, { label: 'კუბი + ცილინდრი', isCorrect: false }]
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       GAME STATE & NAVIGATION
+       ============================================================ */
+    let completedChapters = new Set();
+    let currentChapter = null; // null if super-mix
+    let currentTasks = [];
+    let taskIndex = 0;
+    let score = 0;
+    let isLocked = false;
+    let lastMode = 'chapter';
+    let playerPos = { r: 0, c: 0 };
+
+    function renderMenu() {
+      const grid = document.getElementById('topics-grid');
+      grid.innerHTML = '';
+
+      CHAPTERS.forEach((ch, idx) => {
+        const done = completedChapters.has(ch.id);
+        const spanClass = idx === 4 ? 'col-span-2 sm:col-span-1' : '';
+        const card = document.createElement('button');
+        card.className = `card-topic ${spanClass} relative bg-gradient-to-br ${ch.bg} border-4 ${ch.border} rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center gap-1.5 text-center ${done ? 'card-completed' : ''}`;
+        card.onclick = () => {
+          playClick();
+          startChapter(ch);
+        };
+        card.innerHTML = `
+          ${done ? '<span class="absolute top-2 right-2 text-xl drop-shadow">⭐</span>' : ''}
+          <span class="absolute top-2 left-2 w-7 h-7 bg-white/80 rounded-full text-sm font-black text-slate-700 flex items-center justify-center shadow-sm">${ch.num}</span>
+          <div class="text-5xl my-2 drop-shadow-sm">${ch.emoji}</div>
+          <div class="text-base font-black text-slate-800">${ch.title}</div>
+          <div class="text-xs font-bold text-slate-600">${ch.subTitle}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('overall-progress').textContent = `${completedChapters.size} / ${CHAPTERS.length}`;
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById('chapter-tabs');
+      tabs.innerHTML = '';
+      CHAPTERS.forEach(ch => {
+        const active = lastMode === 'chapter' && currentChapter && currentChapter.id === ch.id;
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap border-2 transition ${active ? 'bg-indigo-600 text-white border-indigo-700 shadow' : 'bg-white/80 text-slate-700 border-white hover:bg-white'}`;
+        btn.textContent = `${ch.emoji} ${ch.title}`;
+        btn.onclick = () => { playClick(); startChapter(ch); };
+        tabs.appendChild(btn);
+      });
+      const mixBtn = document.createElement('button');
+      const mixActive = lastMode === 'mix';
+      mixBtn.className = `px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap border-2 transition ${mixActive ? 'bg-pink-500 text-white border-pink-600 shadow' : 'bg-white/80 text-slate-700 border-white hover:bg-white'}`;
+      mixBtn.textContent = '🌟 მიქსი';
+      mixBtn.onclick = () => { playClick(); startSuperMix(); };
+      tabs.appendChild(mixBtn);
+    }
+
+    function showScreen(id) {
+      ['menu-screen', 'game-screen', 'result-screen'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+        document.getElementById(s).classList.remove('flex');
+      });
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      if (id !== 'menu-screen') el.classList.add('flex');
+      document.getElementById('home-btn').classList.toggle('hidden', id === 'menu-screen');
+    }
+
+    function goHome() {
+      playClick();
+      renderMenu();
+      showScreen('menu-screen');
+    }
+
+    function startChapter(ch) {
+      lastMode = 'chapter';
+      currentChapter = ch;
+      currentTasks = ch.tasks.map(t => ({ ...t, _ch: ch }));
+      taskIndex = 0;
+      score = 0;
+      renderTabs();
+      showScreen('game-screen');
+      renderTask();
+    }
+
+    function startSuperMix() {
+      playClick();
+      lastMode = 'mix';
+      currentChapter = null;
+      // Pick 2 random questions from each of the 5 chapters = 10 questions
+      currentTasks = [];
+      CHAPTERS.forEach(ch => {
+        const shuffled = [...ch.tasks].sort(() => Math.random() - 0.5).slice(0, 2);
+        shuffled.forEach(t => currentTasks.push({ ...t, _ch: ch }));
+      });
+      currentTasks.sort(() => Math.random() - 0.5);
+      taskIndex = 0;
+      score = 0;
+      renderTabs();
+      showScreen('game-screen');
+      renderTask();
+    }
+
+    function replayCurrent() {
+      playClick();
+      if (lastMode === 'mix') startSuperMix();
+      else if (currentChapter) startChapter(currentChapter);
+      else goHome();
+    }
+
+    /* ============================================================
+       RENDER TASK
+       ============================================================ */
+    function renderTask() {
+      isLocked = false;
+      const task = currentTasks[taskIndex];
+      const ch = task._ch;
+
+      document.getElementById('current-topic-emoji').textContent = ch.emoji;
+      document.getElementById('current-topic-label').textContent = lastMode === 'mix' ? `სუპერ-მიქსი • ${ch.title}` : `${ch.title}: ${ch.subTitle}`;
+      document.getElementById('score-counter').textContent = `⭐ ${score}`;
+      document.getElementById('question-counter').textContent = `${taskIndex + 1} / ${currentTasks.length}`;
+      document.getElementById('progress-bar').style.width = `${(taskIndex / currentTasks.length) * 100}%`;
+      document.getElementById('task-prompt').textContent = task.prompt;
+      document.getElementById('feedback-text').classList.add('hidden');
+
+      const stage = document.getElementById('task-stage');
+      const optionsBox = document.getElementById('task-options');
+      stage.innerHTML = '';
+      optionsBox.innerHTML = '';
+
+      const card = document.getElementById('task-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+
+      // Interactive 4x4 grid task
+      if (task.type === 'grid') {
+        playerPos = { r: task.start.r, c: task.start.c };
+        renderGridBoard(task);
+        renderGridControls();
+        return;
+      }
+
+      stage.innerHTML = task.scene;
+      const cols = task.options.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3';
+      optionsBox.className = `w-full grid ${cols} gap-3`;
+
+      task.options.forEach(opt => {
+        const btn = document.createElement('button');
+        const isShort = opt.label.trim().length <= 2;
+        btn.className = `btn-3d bg-sky-50 hover:bg-sky-100 text-slate-800 border-4 border-sky-200 rounded-2xl py-3.5 px-3 ${isShort ? 'text-3xl sm:text-4xl' : 'text-base sm:text-lg'} font-black flex items-center justify-center text-center leading-snug`;
+        btn.textContent = opt.label;
+        btn.onclick = () => handleAnswer(btn, opt.isCorrect);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function renderGridBoard(task) {
+      let cells = '';
+      for (let r = 0; r < task.size; r++) {
+        for (let c = 0; c < task.size; c++) {
+          const isP = r === playerPos.r && c === playerPos.c;
+          const isT = r === task.target.r && c === task.target.c;
+          let content = '';
+          let bg = (r + c) % 2 === 0 ? 'bg-amber-50' : 'bg-white';
+          if (isP && isT) { content = task.playerEmoji; bg = 'bg-emerald-200 ring-4 ring-emerald-400'; }
+          else if (isP)   { content = task.playerEmoji; bg = 'bg-sky-100 border-sky-400'; }
+          else if (isT)   { content = task.targetEmoji; bg = 'bg-rose-50 border-rose-300'; }
+          cells += `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-amber-200 ${bg} flex items-center justify-center text-3xl transition-all">${content}</div>`;
+        }
+      }
+      document.getElementById('task-stage').innerHTML = `
+        <div class="flex flex-col items-center gap-2">
+          <div class="grid grid-cols-4 gap-1.5 bg-amber-200/70 p-2 rounded-3xl border-4 border-amber-300 shadow-inner">${cells}</div>
+          <div class="text-xs font-black text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">მინიშნება: ${task.hint}</div>
+        </div>`;
+    }
+
+    function renderGridControls() {
+      const box = document.getElementById('task-options');
+      box.className = 'w-full flex justify-center';
+      box.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 w-full max-w-[240px]">
+          <div></div>
+          <button onclick="movePlayer(-1, 0)" class="btn-3d bg-amber-100 hover:bg-amber-200 border-4 border-amber-300 rounded-2xl py-2.5 text-3xl">⬆️</button>
+          <div></div>
+          <button onclick="movePlayer(0, -1)" class="btn-3d bg-amber-100 hover:bg-amber-200 border-4 border-amber-300 rounded-2xl py-2.5 text-3xl">⬅️</button>
+          <button onclick="movePlayer(1, 0)" class="btn-3d bg-amber-100 hover:bg-amber-200 border-4 border-amber-300 rounded-2xl py-2.5 text-3xl">⬇️</button>
+          <button onclick="movePlayer(0, 1)" class="btn-3d bg-amber-100 hover:bg-amber-200 border-4 border-amber-300 rounded-2xl py-2.5 text-3xl">➡️</button>
+        </div>`;
+    }
+
+    function movePlayer(dr, dc) {
+      if (isLocked) return;
+      const task = currentTasks[taskIndex];
+      const nr = playerPos.r + dr;
+      const nc = playerPos.c + dc;
+      if (nr >= 0 && nr < task.size && nc >= 0 && nc < task.size) {
+        playerPos = { r: nr, c: nc };
+        playStep();
+        renderGridBoard(task);
+        if (nr === task.target.r && nc === task.target.c) {
+          isLocked = true;
+          score++;
+          document.getElementById('score-counter').textContent = `⭐ ${score}`;
+          playCorrect();
+          const fb = document.getElementById('feedback-text');
+          fb.textContent = 'ყოჩაღ! ✓';
+          fb.className = 'px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white bg-emerald-500 shadow-md animate-pop';
+          setTimeout(nextTask, 950);
+        }
+      } else {
+        playWrong();
+      }
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (isLocked) return;
+      const fb = document.getElementById('feedback-text');
+      if (isCorrect) {
+        isLocked = true;
+        score++;
+        document.getElementById('score-counter').textContent = `⭐ ${score}`;
+        btn.classList.add('correct-choice');
+        playCorrect();
+        fb.textContent = 'ყოჩაღ! ✓';
+        fb.className = 'px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white bg-emerald-500 shadow-md animate-pop';
+        setTimeout(nextTask, 950);
+      } else {
+        btn.classList.add('wrong-choice');
+        playWrong();
+        fb.textContent = 'სცადე კიდევ! 💪';
+        fb.className = 'px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white bg-rose-500 shadow-md animate-pop';
+        setTimeout(() => btn.classList.remove('wrong-choice'), 550);
+      }
+    }
+
+    function nextTask() {
+      taskIndex++;
+      if (taskIndex < currentTasks.length) renderTask();
+      else finishGame();
+    }
+
+    function finishGame() {
+      document.getElementById('progress-bar').style.width = '100%';
+      playWin();
+      launchConfetti();
+      if (lastMode === 'mix') {
+        CHAPTERS.forEach(c => completedChapters.add(c.id));
+        document.getElementById('result-title').textContent = 'სუპერ ჩემპიონი! 🌟';
+      } else if (currentChapter) {
+        completedChapters.add(currentChapter.id);
+        document.getElementById('result-title').textContent = `${currentChapter.title} დასრულდა!`;
+      }
+      document.getElementById('result-score').textContent = `⭐ ${score} / ${currentTasks.length}`;
+      showScreen('result-screen');
+    }
+
+    window.onload = function () {
+      renderMenu();
+    };
+  </script>
+</body>
+</html>

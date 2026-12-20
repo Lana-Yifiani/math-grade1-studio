@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>მათემატიკა I კლასი — თავი 2. თვლა</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans Georgian', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #dcfce7 0%, #e0f2fe 50%, #fef3c7 100%);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* 3D / Bubble buttons for kids */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.2s;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.08);
+    }
+    .btn-3d:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-topic {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08), 0 14px 24px rgba(15, 23, 42, 0.06);
+    }
+    .card-topic:hover {
+      transform: translateY(-3px);
+    }
+    .card-topic:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .card-completed {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #22c55e !important;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      100% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+    }
+    .correct-choice {
+      background: #22c55e !important;
+      border-color: #15803d !important;
+      color: #ffffff !important;
+      animation: pulseRing 0.6s ease-out;
+    }
+
+    .wrong-choice {
+      background: #ef4444 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+      animation: shake 0.4s ease;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start p-3 sm:p-5">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 relative z-10">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 rounded-3xl shadow-md border-2 border-white">
+      <button id="home-btn" onclick="goHome()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-700 font-extrabold px-3 py-2 rounded-2xl border-2 border-sky-300 flex items-center gap-1.5 text-sm sm:text-base hidden">
+        <span>🏠</span>
+        <span class="hidden sm:inline">მენიუ</span>
+      </button>
+
+      <div id="header-title-wrap" class="flex items-center gap-2 mx-auto">
+        <span class="text-2xl sm:text-3xl animate-float">🔢</span>
+        <div class="text-center leading-tight">
+          <h1 class="text-lg sm:text-2xl font-black text-emerald-700 tracking-tight">თავი 2. თვლა</h1>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">მათემატიკა I კლასი</p>
+        </div>
+      </div>
+
+      <button id="sound-btn" onclick="toggleSound()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold px-3 py-2 rounded-2xl border-2 border-amber-300 text-xl" title="ხმა">
+        🔊
+      </button>
+    </header>
+
+    <!-- MENU SCREEN -->
+    <main id="menu-screen" class="flex flex-col gap-4 animate-pop">
+      <!-- 7 Topic Cards Grid -->
+      <div id="topics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Play All Together Mode -->
+      <button onclick="startAllMode()" class="btn-3d w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-white font-black text-xl sm:text-2xl py-4 sm:py-5 rounded-3xl border-b-4 border-emerald-800 flex items-center justify-center gap-3 mt-1">
+        <span class="text-3xl">🚀</span>
+        <span>ყველა ერთად</span>
+        <span class="text-2xl">⭐</span>
+      </button>
+
+      <!-- Overall progress badge -->
+      <div class="flex items-center justify-center gap-2 bg-white/80 rounded-2xl py-2 px-4 shadow-sm border border-white text-sm font-bold text-slate-600">
+        <span>შესრულებულია:</span>
+        <span id="overall-progress" class="text-emerald-600 font-black text-base">0 / 7</span>
+        <span>⭐</span>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="hidden flex-col gap-4">
+      <!-- Progress Bar & Question Counter -->
+      <div class="bg-white/90 rounded-3xl p-3 shadow-sm border-2 border-white flex items-center gap-3">
+        <div id="current-topic-emoji" class="text-2xl sm:text-3xl bg-emerald-50 w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">🔢</div>
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex justify-between text-xs sm:text-sm font-extrabold text-slate-600">
+            <span id="current-topic-label">თვლა 1–5</span>
+            <span id="question-counter">1 / 4</span>
+          </div>
+          <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Card -->
+      <div id="task-card" class="bg-white/95 rounded-[2rem] p-4 sm:p-6 shadow-lg border-4 border-white flex flex-col items-center gap-4 sm:gap-6 min-h-[340px] justify-between animate-pop">
+        
+        <!-- Short Prompt -->
+        <h2 id="task-prompt" class="text-xl sm:text-2xl font-black text-center text-slate-800 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 w-full">
+          რამდენია?
+        </h2>
+
+        <!-- Interactive Visual Stage -->
+        <div id="task-stage" class="w-full flex flex-col items-center justify-center min-h-[150px] sm:min-h-[180px] gap-4">
+          <!-- Dynamic scene rendered by JS -->
+        </div>
+
+        <!-- Answer Buttons Area -->
+        <div id="task-options" class="w-full grid grid-cols-2 gap-3 sm:gap-4">
+          <!-- Dynamic options rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Feedback Pill (non-blocking) -->
+      <div id="feedback-pill" class="h-12 flex items-center justify-center">
+        <span id="feedback-text" class="hidden px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white shadow-md"></span>
+      </div>
+    </section>
+
+    <!-- RESULT / CELEBRATION SCREEN -->
+    <section id="result-screen" class="hidden flex-col items-center justify-center bg-white/95 rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-white gap-5 text-center animate-pop">
+      <div class="text-6xl sm:text-7xl animate-float">🏆</div>
+      <div id="result-stars" class="flex items-center justify-center gap-2 text-4xl sm:text-5xl">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+      <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-emerald-600">ყოჩაღ!</h2>
+      <p id="result-score" class="text-lg sm:text-xl font-extrabold text-slate-600 bg-slate-100 px-6 py-2 rounded-2xl"></p>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm mt-2">
+        <button id="replay-btn" onclick="replayCurrent()" class="btn-3d flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-lg py-3.5 rounded-2xl border-b-4 border-amber-600 flex items-center justify-center gap-2">
+          <span>🔄</span><span>თავიდან</span>
+        </button>
+        <button onclick="goHome()" class="btn-3d flex-1 bg-sky-500 hover:bg-sky-600 text-white font-black text-lg py-3.5 rounded-2xl border-b-4 border-sky-700 flex items-center justify-center gap-2">
+          <span>🏠</span><span>მენიუ</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* ============================================================
+       WEB AUDIO API — SOUND EFFECTS (No external audio files)
+       ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playClick();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playClick() {
+      playTone(520, 0.08, 'sine', 0.1);
+    }
+
+    function playCorrect() {
+      playTone(523.25, 0.15, 'triangle', 0.18, 0);     // C5
+      playTone(659.25, 0.15, 'triangle', 0.18, 0.1);   // E5
+      playTone(783.99, 0.28, 'triangle', 0.2, 0.2);    // G5
+    }
+
+    function playWrong() {
+      playTone(260, 0.16, 'sawtooth', 0.09, 0);
+      playTone(200, 0.24, 'sawtooth', 0.09, 0.12);
+    }
+
+    function playWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.28, 'triangle', 0.18, i * 0.11));
+    }
+
+    /* ============================================================
+       CONFETTI ENGINE (Lightweight Canvas)
+       ============================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiFrame = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      confettiPieces = [];
+      const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308'];
+      for (let i = 0; i < 95; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 150,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+      if (confettiFrame) cancelAnimationFrame(confettiFrame);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = false;
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y < confettiCanvas.height + 30) active = true;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      if (active) {
+        confettiFrame = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ============================================================
+       HELPER BUILDERS FOR VISUAL SCENES
+       ============================================================ */
+    function buildCountGrid(emoji, count, bg = 'bg-sky-50', border = 'border-sky-200') {
+      let items = '';
+      for (let i = 0; i < count; i++) {
+        items += `<span class="text-5xl sm:text-6xl leading-none drop-shadow-sm">${emoji}</span>`;
+      }
+      return `<div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 ${bg} border-4 ${border} rounded-3xl p-5 sm:p-6 w-full max-w-md">${items}</div>`;
+    }
+
+    function buildSequenceRow(arr, colorClass = 'bg-indigo-100 border-indigo-300 text-indigo-800') {
+      const boxes = arr.map(val => {
+        if (val === '?') {
+          return `<div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 text-amber-600 font-black text-2xl sm:text-3xl flex items-center justify-center shadow-inner animate-pulse">?</div>`;
+        }
+        return `<div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${colorClass} border-4 font-black text-2xl sm:text-3xl flex items-center justify-center shadow-sm">${val}</div>`;
+      }).join('');
+      return `<div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2">${boxes}</div>`;
+    }
+
+    function buildTrainRow(items) {
+      const cars = items.map(it => {
+        return `<div class="flex flex-col items-center gap-1">
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${it.highlight ? 'bg-amber-200 border-amber-500 scale-110 shadow-md' : 'bg-sky-50 border-sky-300'} border-4 flex items-center justify-center text-3xl sm:text-4xl transition-transform">
+                    ${it.content}
+                  </div>
+                  <span class="text-xs font-black text-slate-500">${it.sub || ''}</span>
+                </div>`;
+      }).join('');
+      return `<div class="flex flex-wrap items-center justify-center gap-2 bg-slate-100 px-4 py-5 rounded-3xl border-2 border-slate-200 w-full">${cars}</div>`;
+    }
+
+    /* ============================================================
+       TOPICS & TASKS DATA (ALL 7 TOPICS FROM CHAPTER 2)
+       ============================================================ */
+    const TOPICS = [
+      {
+        id: 'c15',
+        num: 1,
+        title: 'თვლა 1-იდან 5-ის ჩათვლით',
+        shortTitle: 'თვლა 1–5',
+        emoji: '🖐️',
+        bg: 'from-sky-100 to-blue-200',
+        border: 'border-sky-300',
+        tasks: [
+          {
+            prompt: 'რამდენი ვაშლია?',
+            scene: buildCountGrid('🍎', 3, 'bg-rose-50', 'border-rose-200'),
+            options: [
+              { label: '2', isCorrect: false },
+              { label: '3', isCorrect: true },
+              { label: '4', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რამდენი ბურთია?',
+            scene: buildCountGrid('⚽', 5, 'bg-emerald-50', 'border-emerald-200'),
+            options: [
+              { label: '4', isCorrect: false },
+              { label: '5', isCorrect: true },
+              { label: '3', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რამდენი ვარსკვლავია?',
+            scene: buildCountGrid('⭐', 4, 'bg-amber-50', 'border-amber-200'),
+            options: [
+              { label: '4', isCorrect: true },
+              { label: '2', isCorrect: false },
+              { label: '5', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რამდენი მანქანაა?',
+            scene: buildCountGrid('🚗', 2, 'bg-sky-50', 'border-sky-200'),
+            options: [
+              { label: '1', isCorrect: false },
+              { label: '2', isCorrect: true },
+              { label: '3', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'next',
+        num: 2,
+        title: 'მომდევნო რიცხვი, 1-ით მეტი',
+        shortTitle: 'მომდევნო (+1)',
+        emoji: '➡️',
+        bg: 'from-emerald-100 to-green-200',
+        border: 'border-emerald-300',
+        tasks: [
+          {
+            prompt: 'რა რიცხვი მოდის 3-ის შემდეგ?',
+            scene: buildSequenceRow([1, 2, 3, '?'], 'bg-emerald-100 border-emerald-300 text-emerald-800'),
+            options: [
+              { label: '2', isCorrect: false },
+              { label: '4', isCorrect: true },
+              { label: '5', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'ჩასვი გამოტოვებული რიცხვი:',
+            scene: buildSequenceRow([1, 2, '?', 4], 'bg-emerald-100 border-emerald-300 text-emerald-800'),
+            options: [
+              { label: '3', isCorrect: true },
+              { label: '5', isCorrect: false },
+              { label: '1', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რომელი რიცხვია 4-ზე 1-ით მეტი?',
+            scene: buildSequenceRow([3, 4, '?'], 'bg-emerald-100 border-emerald-300 text-emerald-800'),
+            options: [
+              { label: '3', isCorrect: false },
+              { label: '5', isCorrect: true },
+              { label: '6', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რა რიცხვი მოდის 6-ის შემდეგ?',
+            scene: buildSequenceRow([4, 5, 6, '?'], 'bg-emerald-100 border-emerald-300 text-emerald-800'),
+            options: [
+              { label: '7', isCorrect: true },
+              { label: '5', isCorrect: false },
+              { label: '8', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'prev',
+        num: 3,
+        title: 'წინა რიცხვი, 1-ით ნაკლები',
+        shortTitle: 'წინა (-1)',
+        emoji: '⬅️',
+        bg: 'from-amber-100 to-yellow-200',
+        border: 'border-amber-300',
+        tasks: [
+          {
+            prompt: 'რა რიცხვია 4-ის წინ?',
+            scene: buildSequenceRow([2, '?', 4], 'bg-amber-100 border-amber-300 text-amber-800'),
+            options: [
+              { label: '3', isCorrect: true },
+              { label: '5', isCorrect: false },
+              { label: '1', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რომელი რიცხვია 5-ზე 1-ით ნაკლები?',
+            scene: buildSequenceRow(['?', 5, 6], 'bg-amber-100 border-amber-300 text-amber-800'),
+            options: [
+              { label: '6', isCorrect: false },
+              { label: '4', isCorrect: true },
+              { label: '3', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'ჩასვი გამოტოვებული რიცხვი:',
+            scene: buildSequenceRow([5, '?', 3], 'bg-amber-100 border-amber-300 text-amber-800'),
+            options: [
+              { label: '4', isCorrect: true },
+              { label: '2', isCorrect: false },
+              { label: '6', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რა რიცხვია 2-ის წინ?',
+            scene: buildSequenceRow(['?', 2, 3], 'bg-amber-100 border-amber-300 text-amber-800'),
+            options: [
+              { label: '3', isCorrect: false },
+              { label: '1', isCorrect: true },
+              { label: '4', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'c110',
+        num: 4,
+        title: 'თვლა 1-იდან 10-ის ჩათვლით',
+        shortTitle: 'თვლა 1–10',
+        emoji: '🔟',
+        bg: 'from-violet-100 to-purple-200',
+        border: 'border-violet-300',
+        tasks: [
+          {
+            prompt: 'რამდენი ალუბალია?',
+            scene: buildCountGrid('🍒', 7, 'bg-rose-50', 'border-rose-200'),
+            options: [
+              { label: '6', isCorrect: false },
+              { label: '7', isCorrect: true },
+              { label: '8', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რამდენი ბუშტია?',
+            scene: buildCountGrid('🎈', 9, 'bg-violet-50', 'border-violet-200'),
+            options: [
+              { label: '8', isCorrect: false },
+              { label: '9', isCorrect: true },
+              { label: '10', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'ჩასვი გამოტოვებული რიცხვი:',
+            scene: buildSequenceRow([6, 7, '?', 9, 10], 'bg-violet-100 border-violet-300 text-violet-800'),
+            options: [
+              { label: '8', isCorrect: true },
+              { label: '5', isCorrect: false },
+              { label: '9', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რამდენი ყვავილია?',
+            scene: buildCountGrid('🌸', 10, 'bg-pink-50', 'border-pink-200'),
+            options: [
+              { label: '8', isCorrect: false },
+              { label: '9', isCorrect: false },
+              { label: '10', isCorrect: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'back',
+        num: 5,
+        title: 'უკუთვლა',
+        shortTitle: 'უკუთვლა 10→1',
+        emoji: '🚀',
+        bg: 'from-rose-100 to-pink-200',
+        border: 'border-rose-300',
+        tasks: [
+          {
+            prompt: 'უკუთვლა! რომელი რიცხვი აკლია?',
+            scene: buildSequenceRow([5, 4, '?', 2, 1], 'bg-rose-100 border-rose-300 text-rose-800'),
+            options: [
+              { label: '3', isCorrect: true },
+              { label: '6', isCorrect: false },
+              { label: '4', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'უკუთვლა! რა მოდის 8-ის შემდეგ?',
+            scene: buildSequenceRow([10, 9, 8, '?'], 'bg-rose-100 border-rose-300 text-rose-800'),
+            options: [
+              { label: '9', isCorrect: false },
+              { label: '7', isCorrect: true },
+              { label: '6', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'უკუთვლა! შეავსე რიგი:',
+            scene: buildSequenceRow([7, '?', 5, 4], 'bg-rose-100 border-rose-300 text-rose-800'),
+            options: [
+              { label: '6', isCorrect: true },
+              { label: '8', isCorrect: false },
+              { label: '3', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'უკუთვლა 3-იდან 1-ამდე:',
+            scene: buildSequenceRow([3, 2, '?'], 'bg-rose-100 border-rose-300 text-rose-800'),
+            options: [
+              { label: '4', isCorrect: false },
+              { label: '1', isCorrect: true },
+              { label: '3', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ord',
+        num: 6,
+        title: 'მერამდენეა',
+        shortTitle: 'მერამდენეა?',
+        emoji: '🚂',
+        bg: 'from-cyan-100 to-teal-200',
+        border: 'border-cyan-300',
+        tasks: [
+          {
+            prompt: 'მერამდენეა დათვი? (მარცხნიდან)',
+            scene: buildTrainRow([
+              { content: '🚂', sub: '' },
+              { content: '🐶', sub: '1' },
+              { content: '🐻', sub: '?', highlight: true },
+              { content: '🐱', sub: '3' }
+            ]),
+            options: [
+              { label: 'მე-2 (მეორე)', isCorrect: true },
+              { label: 'მე-3 (მესამე)', isCorrect: false },
+              { label: 'მე-4 (მეოთხე)', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რომელი ცხოველია პირველი (1)?',
+            scene: buildTrainRow([
+              { content: '🐇', sub: '1' },
+              { content: '🐢', sub: '2' },
+              { content: '🦊', sub: '3' }
+            ]),
+            options: [
+              { label: '🐇 კურდღელი', isCorrect: true },
+              { label: '🐢 კუ', isCorrect: false },
+              { label: '🦊 მელა', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'მერამდენეა ყვითელი ვაგონი?',
+            scene: buildTrainRow([
+              { content: '🚂', sub: '' },
+              { content: '🟦', sub: '1' },
+              { content: '🟩', sub: '2' },
+              { content: '🟨', sub: '?', highlight: true },
+              { content: '🟥', sub: '4' }
+            ]),
+            options: [
+              { label: 'მე-2', isCorrect: false },
+              { label: 'მე-3', isCorrect: true },
+              { label: 'მე-5', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'all',
+        num: 7,
+        title: 'ყველა, ზოგიერთი, არცერთი',
+        shortTitle: 'ყველა / ზოგი / 0',
+        emoji: '🐦',
+        bg: 'from-orange-100 to-amber-200',
+        border: 'border-orange-300',
+        tasks: [
+          {
+            prompt: 'რამდენი ჩიტია მავთულზე?',
+            scene: `<div class="w-full max-w-sm bg-sky-100 rounded-3xl p-6 border-4 border-sky-200 flex flex-col items-center">
+                      <div class="flex gap-4 text-5xl mb-1"><span>🐦</span><span>🐦</span><span>🐦</span><span>🐦</span></div>
+                      <div class="w-full h-1.5 bg-slate-700 rounded-full"></div>
+                    </div>`,
+            options: [
+              { label: 'ყველა ჩიტია', isCorrect: true },
+              { label: 'არცერთი არაა', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'რომელია მართალი? (ფერი)',
+            scene: `<div class="w-full max-w-sm bg-emerald-50 rounded-3xl p-6 border-4 border-emerald-200 flex items-center justify-center gap-4 text-6xl">
+                      <span>🍎</span><span>🍎</span><span>🍏</span><span>🍎</span>
+                    </div>`,
+            options: [
+              { label: 'ყველა წითელია', isCorrect: false },
+              { label: 'ზოგიერთი მწვანეა', isCorrect: true },
+              { label: 'არცერთი წითელი არაა', isCorrect: false }
+            ]
+          },
+          {
+            prompt: 'არის აქ ბანანი? 🍌',
+            scene: `<div class="w-full max-w-sm bg-rose-50 rounded-3xl p-6 border-4 border-rose-200 flex items-center justify-center gap-4 text-6xl">
+                      <span>🍎</span><span>🍐</span><span>🍊</span>
+                    </div>`,
+            options: [
+              { label: 'ყველა ბანანია', isCorrect: false },
+              { label: 'ზოგიერთი ბანანია', isCorrect: false },
+              { label: 'არცერთი არაა', isCorrect: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       GAME STATE & NAVIGATION
+       ============================================================ */
+    let completedTopics = new Set();
+    let currentTopic = null;
+    let currentTasks = [];
+    let taskIndex = 0;
+    let score = 0;
+    let isLocked = false;
+    let lastMode = 'single';
+
+    function renderMenu() {
+      const grid = document.getElementById('topics-grid');
+      grid.innerHTML = '';
+
+      TOPICS.forEach((topic, idx) => {
+        const done = completedTopics.has(topic.id);
+        const card = document.createElement('button');
+        // On small screens, make the 7th card span 2 columns nicely if alone
+        const spanClass = idx === 6 ? 'col-span-2 sm:col-span-1' : '';
+        card.className = `card-topic ${spanClass} relative bg-gradient-to-br ${topic.bg} border-4 ${topic.border} rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center gap-2 text-center ${done ? 'card-completed' : ''}`;
+        card.onclick = () => {
+          playClick();
+          startTopic(topic);
+        };
+
+        card.innerHTML = `
+          ${done ? '<span class="absolute top-2 right-2 text-xl sm:text-2xl drop-shadow">⭐</span>' : ''}
+          <span class="absolute top-2 left-2 w-7 h-7 bg-white/80 rounded-full text-sm font-black text-slate-700 flex items-center justify-center shadow-sm">${topic.num}</span>
+          <div class="text-5xl sm:text-6xl my-2 drop-shadow-sm">${topic.emoji}</div>
+          <div class="text-sm sm:text-base font-black text-slate-800 leading-tight">${topic.shortTitle}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('overall-progress').textContent = `${completedTopics.size} / ${TOPICS.length}`;
+    }
+
+    function showScreen(id) {
+      ['menu-screen', 'game-screen', 'result-screen'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+        document.getElementById(s).classList.remove('flex');
+      });
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      if (id !== 'menu-screen') el.classList.add('flex');
+
+      const homeBtn = document.getElementById('home-btn');
+      if (id === 'menu-screen') {
+        homeBtn.classList.add('hidden');
+      } else {
+        homeBtn.classList.remove('hidden');
+      }
+    }
+
+    function goHome() {
+      playClick();
+      renderMenu();
+      showScreen('menu-screen');
+    }
+
+    function startTopic(topic) {
+      lastMode = 'single';
+      currentTopic = topic;
+      currentTasks = topic.tasks.map(t => ({ ...t, _topic: topic }));
+      taskIndex = 0;
+      score = 0;
+      showScreen('game-screen');
+      renderTask();
+    }
+
+    function startAllMode() {
+      playClick();
+      lastMode = 'all';
+      currentTopic = null;
+      currentTasks = [];
+      TOPICS.forEach(t => {
+        const shuffled = [...t.tasks].sort(() => Math.random() - 0.5).slice(0, 2);
+        shuffled.forEach(task => currentTasks.push({ ...task, _topic: t }));
+      });
+      taskIndex = 0;
+      score = 0;
+      showScreen('game-screen');
+      renderTask();
+    }
+
+    function replayCurrent() {
+      playClick();
+      if (lastMode === 'all') {
+        startAllMode();
+      } else if (currentTopic) {
+        startTopic(currentTopic);
+      } else {
+        goHome();
+      }
+    }
+
+    /* ============================================================
+       RENDER INDIVIDUAL TASK
+       ============================================================ */
+    function renderTask() {
+      isLocked = false;
+      const task = currentTasks[taskIndex];
+      const topic = task._topic;
+
+      document.getElementById('current-topic-emoji').textContent = topic.emoji;
+      document.getElementById('current-topic-label').textContent = topic.shortTitle;
+      document.getElementById('question-counter').textContent = `${taskIndex + 1} / ${currentTasks.length}`;
+      const pct = (taskIndex / currentTasks.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('task-prompt').textContent = task.prompt;
+
+      const fbText = document.getElementById('feedback-text');
+      fbText.classList.add('hidden');
+
+      const stage = document.getElementById('task-stage');
+      const optionsBox = document.getElementById('task-options');
+      stage.innerHTML = task.scene;
+      optionsBox.innerHTML = '';
+
+      const card = document.getElementById('task-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+
+      const colsClass = task.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
+      optionsBox.className = `w-full grid ${colsClass} gap-3 sm:gap-4`;
+
+      task.options.forEach(opt => {
+        const btn = document.createElement('button');
+        const isNumberOnly = /^\d+$/.test(opt.label.trim());
+        btn.className = `btn-3d bg-sky-50 hover:bg-sky-100 text-slate-800 border-4 border-sky-200 rounded-2xl py-4 px-2 ${isNumberOnly ? 'text-3xl sm:text-4xl' : 'text-base sm:text-xl'} font-black flex items-center justify-center text-center leading-snug`;
+        btn.textContent = opt.label;
+        btn.onclick = () => handleAnswer(btn, opt.isCorrect);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (isLocked) return;
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        isLocked = true;
+        score++;
+        btn.classList.add('correct-choice');
+        playCorrect();
+
+        fbText.textContent = 'ყოჩაღ! 🌟';
+        fbText.className = 'px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white bg-emerald-500 shadow-md animate-pop';
+
+        setTimeout(() => {
+          taskIndex++;
+          if (taskIndex < currentTasks.length) {
+            renderTask();
+          } else {
+            finishGame();
+          }
+        }, 900);
+      } else {
+        btn.classList.add('wrong-choice');
+        playWrong();
+
+        fbText.textContent = 'სცადე კიდევ! 💪';
+        fbText.className = 'px-6 py-2 rounded-full font-black text-lg sm:text-xl text-white bg-rose-500 shadow-md animate-pop';
+
+        setTimeout(() => {
+          btn.classList.remove('wrong-choice');
+        }, 550);
+      }
+    }
+
+    function finishGame() {
+      document.getElementById('progress-bar').style.width = '100%';
+      playWin();
+      launchConfetti();
+
+      if (lastMode === 'all') {
+        TOPICS.forEach(t => completedTopics.add(t.id));
+        document.getElementById('result-title').textContent = 'სუპერ ჩემპიონი!';
+      } else if (currentTopic) {
+        completedTopics.add(currentTopic.id);
+        document.getElementById('result-title').textContent = 'ყოჩაღ! დასრულებულია!';
+      }
+
+      document.getElementById('result-score').textContent = `⭐ ${score} / ${currentTasks.length}`;
+      showScreen('result-screen');
+    }
+
+    window.onload = function () {
+      renderMenu();
+    };
+  </script>
+</body>
+</html>
